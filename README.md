@@ -47,7 +47,7 @@ Os dados coletados são enviados via **MQTT** para um **IoT Agent**, processados
 
 ## 🛠️ Como Rodar
 
-### 0. Simulação no Wowki
+### 0. Simulação no Wokwi
 
 * Link para o Wokwi: [Projeto](https://wokwi.com/projects/443110789461533697)
 
@@ -86,48 +86,22 @@ Serviços disponíveis:
 
 ---
 
-## Comandos Executados na Maquina Ubunto
+## 💻 Comandos Executados na Máquina Ubuntu
 
 ```bash
 sudo su
-```
-
-```bash
 apt update
-```
-
-```bash
 apt-get update
-```
-
-```bash
 apt install docker.io
-```
-
-```bash
 apt install docker-compose
-```
-
-```bash
 exit
-```
-
-```bash
 git clone https://github.com/TechVerseFiap/CP04.VinheriaAgnelo.Edge.git
-```
-
-```bash
-cd CP04.VinheriaAgnelo.Edge
-```
-
-```bash
+cd CP05.VinheriaAgnelo.Edge
 sudo docker-compose up -d
-```
-
-```bash
 sudo docker ps
 ```
 
+---
 
 ## 📡 Fluxo de Dados
 
@@ -156,11 +130,88 @@ sudo docker ps
 
 ---
 
+## 🔧 Variáveis de Configuração
+
+Para adaptar o código `src/main.cpp` a diferentes **redes Wi-Fi**, **servidores MQTT** e **ambientes FIWARE**, é necessário ajustar as variáveis abaixo.
+
+### 🌐 Configurações de Rede Wi-Fi
+
+```cpp
+char SSID[] = "Wokwi-GUEST";  // Nome da rede Wi-Fi
+char PASSWORD[] = "";          // Senha da rede (caso exista)
+```
+
+> 🔹 Altere para o **SSID** e **senha** da rede desejada.
+> 🔹 Em simulações Wokwi, use `"Wokwi-GUEST"` sem senha.
+> 🔹 Em rede local, insira o nome e senha reais da conexão.
+
+---
+
+### 📡 Configurações do Servidor MQTT / FIWARE
+
+```cpp
+#define TOPIC_SUBSCRIBE "/TEF/vinheria001/cmd"           // Tópico de comandos
+#define TOPIC_PUBLISH "/TEF/vinheria001/attrs/jsonObject" // Tópico de envio de dados
+
+#define ID_MQTT "fiware_001"  // ID único do dispositivo MQTT
+
+const char *BROKER_MQTT = "localhost";  // Endereço do broker MQTT
+const int BROKER_PORT = 1883;           // Porta do broker MQTT
+```
+
+> 🔹 **BROKER_MQTT:**
+>
+> * `"localhost"` → quando o ESP32 e FIWARE estão na mesma máquina (simulação).
+> * `"192.168.x.x"` → IP local do servidor Docker.
+> * `"mqtt.seuservidor.com"` → broker remoto/nuvem.
+>
+> 🔹 **BROKER_PORT:** normalmente `1883`, mas pode variar.
+> 🔹 **TOPIC_SUBSCRIBE / TOPIC_PUBLISH:** personalize conforme o identificador do seu dispositivo no IoT Agent.
+>
+> Exemplo:
+>
+> ```cpp
+> #define TOPIC_SUBSCRIBE "/empresa001/sensorA/cmd"
+> #define TOPIC_PUBLISH "/empresa001/sensorA/attrs/jsonObject"
+> ```
+>
+> 🔹 **ID_MQTT:** deve ser **único por dispositivo**.
+> Exemplo: `"vinheria_sensor01"`, `"fiware_temp02"`, etc.
+
+---
+
+### ⚙️ Parâmetros de Leitura e Intervalos
+
+```cpp
+const long applicationDelay = 1000;          // Intervalo entre leituras (ms)
+const long displayIntervalDuration = 5000;   // Tempo de atualização do LCD (ms)
+```
+
+> 🔹 Ajuste conforme a frequência desejada:
+>
+> * `1000` → 1 leitura/segundo
+> * `10000` → 1 leitura a cada 10 segundos
+
+---
+
+### 💡 Dicas de Deploy
+
+| Cenário                             | Ajustes recomendados                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| **Simulação Wokwi**                 | `SSID = "Wokwi-GUEST"`, `BROKER_MQTT = "localhost"`                                   |
+| **Rede local com Docker**           | `SSID = "sua_rede"`, `PASSWORD = "sua_senha"`, `BROKER_MQTT = "IP_da_maquina_docker"` |
+| **Deploy em nuvem (FIWARE remoto)** | `BROKER_MQTT = "endereco_publico_do_broker"`, `PORTA = 1883 ou 8883 (TLS)`            |
+
+---
+
 ## 👤 Autores
 
-- Lucas Perez Bonato - 565356
-- Lucas dos Reis Aquino - 562414
-- Eduarda de Castro Coutinho dos Santos - 562184
-- Diogo Oliveira Lima - 562559
-- Leandro Simoneli da Silva - 566539
+* Lucas Perez Bonato - 565356
+* Lucas dos Reis Aquino - 562414
+* Eduarda de Castro Coutinho dos Santos - 562184
+* Diogo Oliveira Lima - 562559
+* Leandro Simoneli da Silva - 566539
 
+---
+
+Quer que eu gere também uma **versão simplificada** do README (com menos explicações técnicas) para colocar, por exemplo, no repositório público do GitHub ou na documentação de entrega acadêmica?
